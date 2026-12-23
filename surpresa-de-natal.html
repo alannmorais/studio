@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Um presente para você</title>
+<meta name="claude:search" content="Cartão de Natal interativo em português. Quem abre o envelope, acende as luzes da árvore e segura um coração até aparecer um Feliz Natal animado com neve e música.">
+<style>
+:root{--noite:#0b1630;--neve:#f6f1e7;--ouro:#f2c46d;--rubi:#c92f4a;--pinho:#1f6b4f}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{min-height:100vh;min-height:100dvh;background:radial-gradient(circle at 50% 20%,#1d2f5e,var(--noite) 70%);color:var(--neve);font:17px/1.5 Georgia,serif;text-align:center;overflow-x:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+section{display:none;position:relative;min-height:100vh;min-height:100dvh;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:56px 22px 32px}
+section.on{display:flex;animation:surge .8s ease}
+@keyframes surge{from{opacity:0;transform:translateY(18px)}}
+h1,h2{font-weight:400;line-height:1.2;text-wrap:balance}
+h2{font-size:1.6rem}
+p{max-width:30em;text-wrap:balance}
+button{font:inherit;cursor:pointer;border:0;color:inherit;background:none;touch-action:manipulation}
+.btn{background:var(--rubi);padding:13px 28px;border-radius:99px;box-shadow:0 6px 24px #c92f4a66}
+button:focus-visible{outline:3px solid var(--ouro);outline-offset:3px}
+#som{position:fixed;top:12px;right:12px;z-index:3;border:1px solid #f6f1e755;border-radius:99px;padding:5px 13px;font-size:.85rem}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="ceu" aria-hidden="true"></canvas>
+<button id="som" hidden>Som: ligado</button>
+
+<style>
+#envelope{width:min(260px,72vw);animation:flutua 3s ease-in-out infinite}
+@keyframes flutua{50%{transform:translateY(-12px) rotate(-2deg)}}
+</style>
+<section id="s1" class="on">
+  <h2 id="saudacao">Oi, meu amor</h2>
+  <p>Chegou uma carta do Polo Norte. Ela tem o seu nome.</p>
+  <button id="envelope" aria-label="Abrir a carta">
+    <svg viewBox="0 0 200 140" width="100%"><rect x="4" y="4" width="192" height="132" rx="10" fill="#f6f1e7"/><path d="M4 134L80 70M196 134L120 70" stroke="#d8cdb6" stroke-width="3" fill="none"/><path d="M6 8L100 88L194 8" fill="#ece3d0" stroke="#d8cdb6" stroke-width="3"/><circle cx="100" cy="86" r="19" fill="#c92f4a"/><path d="M100 96C86 87 89 76 95 77Q99 78 100 82Q101 78 105 77C111 76 114 87 100 96Z" fill="#f6f1e7"/></svg>
+  </button>
+  <p><small>Toque na carta para abrir</small></p>
+</section>
+
+<style>
+#arvore{position:relative;width:min(320px,86vw);aspect-ratio:4/5}
+#arvore svg{width:100%;height:100%}
+.luz{position:absolute;width:48px;height:48px;margin:-24px;border-radius:50%}
+.luz::after{content:"";position:absolute;inset:13px;border-radius:50%;background:#6c7890;animation:chama 1.4s ease-in-out infinite}
+.luz.acesa::after{background:var(--c);box-shadow:0 0 18px 7px var(--c);animation:none}
+@keyframes chama{50%{transform:scale(1.3);background:#cfd6e6}}
+#frase{min-height:4.5em;font-style:italic;color:var(--ouro)}
+</style>
+<section id="s2">
+  <h2>A árvore está apagada</h2>
+  <p>Acenda as cinco luzes. Cada uma guarda um segredo.</p>
+  <div id="arvore">
+    <svg viewBox="0 0 200 250" aria-hidden="true"><rect x="88" y="208" width="24" height="34" fill="#6b4226"/><path d="M100 22L148 92H126L168 154H142L188 216H12L58 154H32L74 92H52Z" fill="#1f6b4f"/><path id="topo" d="M100 2l6 13 14 2-10 10 3 14-13-7-13 7 3-14-10-10 14-2z" fill="#566180"/></svg>
+  </div>
+  <p id="frase" aria-live="polite"></p>
+  <button class="btn" id="ir3" hidden>Continuar</button>
+</section>
+
+<style>
+#coracao{width:170px;height:170px;border-radius:50%;background:conic-gradient(var(--ouro) calc(var(--p,0)*1%),#ffffff22 0);display:grid;place-items:center;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
+#coracao span{width:146px;height:146px;border-radius:50%;background:var(--noite);display:grid;place-items:center;font-size:74px;color:var(--rubi);transform:scale(calc(1 + var(--p,0)*.003))}
+</style>
+<section id="s3">
+  <h2>Falta só um pouco de magia</h2>
+  <p>Segure o coração e pense em nós dois.</p>
+  <button id="coracao" aria-label="Segure para liberar a surpresa"><span>&#10084;&#65038;</span></button>
+</section>
+
+<style>
+#s4 h1{font-size:clamp(3rem,17vw,6rem);color:var(--ouro);text-shadow:0 0 28px #f2c46d88}
+#s4 h1 span{display:inline-block;animation:pula .9s cubic-bezier(.2,1.8,.4,1) backwards}
+@keyframes pula{from{opacity:0;transform:translateY(40px) scale(.3)}}
+#nome{font-size:1.5rem}
+#carta{min-height:9em;white-space:pre-line}
+#conta{color:var(--ouro);font-size:.9rem}
+</style>
+<section id="s4">
+  <h1 id="titulo" aria-label="Feliz Natal"></h1>
+  <p id="nome"></p>
+  <p id="carta"></p>
+  <p id="conta"></p>
+  <button class="btn" id="mais">Mais corações</button>
+</section>
+
+<script>
+// ===== PERSONALIZE AQUI =====
+const APELIDO = "Kaillany";
+const ASSINATURA = "Assinado por Alan Morais";
+const MENSAGEM = "Meu melhor presente este ano foi ter conhecido você.\nSó pode ter sido um presente de Natal.\nObrigado por cada abraço, cada risada e cada dia ao meu lado.";
+const SEGREDOS = [
+  "Seu sorriso ilumina mais que qualquer pisca-pisca.",
+  "Você ainda me deve 572 cheirinhos e juros a contar...",
+  "Meu lugar favorito é do seu lado.",
+  "Eu escolheria você de novo, todas as vezes.",
+  "E ainda quero muitos Natais com você."
+];
+// ============================
+
+const $ = id => document.getElementById(id);
+const tela = n => { document.querySelectorAll('section').forEach(s => s.classList.toggle('on', s.id === 's' + n)); scrollTo(0,0); };
+
+const h = new Date().getHours();
+$('saudacao').textContent = (h >= 5 && h < 12 ? 'Bom dia' : h >= 12 && h < 18 ? 'Boa tarde' : 'Boa noite') + ', ' + APELIDO;
+
+// música: Jingle Bells (domínio público), gerada no próprio aparelho
+let audio, saida, ligado = true, proxima;
+const M=329.63,S=392,D=261.63,R=293.66,F=349.23;
+const notas=[[M,1],[M,1],[M,2],[M,1],[M,1],[M,2],[M,1],[S,1],[D,1.5],[R,.5],[M,4],[F,1],[F,1],[F,1.5],[F,.5],[F,1],[M,1],[M,1],[M,.5],[M,.5],[M,1],[R,1],[R,1],[M,1],[R,2],[S,2]];
+function sino(f,t,d){const o=audio.createOscillator(),g=audio.createGain();o.type='triangle';o.frequency.value=f*2;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(saida);o.start(t);o.stop(t+d)}
+function toca(){let t=audio.currentTime+.1;for(const [f,d] of notas){sino(f,t,d*.28+.2);t+=d*.25}proxima=setTimeout(toca,(t-audio.currentTime+1)*1000)}
+function iniciaSom(){try{if(!audio){audio=new (window.AudioContext||window.webkitAudioContext)();saida=audio.createGain();saida.connect(audio.destination);toca()}audio.resume();$('som').hidden=false}catch(e){}}
+$('som').onclick = () => { ligado=!ligado; saida.gain.value=ligado?1:0; $('som').textContent='Som: '+(ligado?'ligado':'desligado'); };
+
+$('envelope').onclick = () => { iniciaSom(); tela(2); };
+
+const lugares=[[50,27,'#ff6b81'],[36,45,'#f2c46d'],[63,52,'#7fd4ff'],[30,73,'#b993ff'],[68,78,'#7dffa8']];
+let acesas=0;
+lugares.forEach(([x,y,c],i)=>{
+  const b=document.createElement('button');
+  b.className='luz';b.style.cssText=`left:${x}%;top:${y}%;--c:${c}`;b.setAttribute('aria-label','Acender luz '+(i+1));
+  b.onclick=()=>{
+    if(b.classList.contains('acesa'))return;
+    b.classList.add('acesa');$('frase').textContent=SEGREDOS[acesas++];
+    if(audio)sino([523,587,659,784,1047][acesas-1]/2,audio.currentTime,.8);
+    if(acesas===5){$('topo').setAttribute('fill','#f2c46d');$('ir3').hidden=false}
+  };
+  $('arvore').appendChild(b);
+});
+$('ir3').onclick = () => tela(3);
+
+let p=0, segurando=false, pronto=false;
+const cor=$('coracao');
+function carrega(){
+  if(pronto)return;
+  p=Math.max(0,Math.min(100,p+(segurando?1.1:-2)));
+  cor.style.setProperty('--p',p);
+  if(p>=100){pronto=true;final();return}
+  if(segurando||p>0)requestAnimationFrame(carrega);
+}
+const segura=e=>{if(!segurando){segurando=true;requestAnimationFrame(carrega)}};
+const solta=()=>segurando=false;
+cor.addEventListener('pointerdown',segura);
+['pointerup','pointercancel','pointerleave'].forEach(n=>cor.addEventListener(n,solta));
+cor.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter')segura()});
+cor.addEventListener('keyup',solta);
+cor.addEventListener('contextmenu',e=>e.preventDefault());
+
+function final(){
+  tela(4);
+  let i=0;
+  $('titulo').innerHTML=['Feliz','Natal'].map(w=>'<div>'+[...w].map(l=>`<span style="animation-delay:${i++*.12}s">${l}</span>`).join('')+'</div>').join('');
+  $('nome').textContent='Meu amor!';
+  const texto=[...(MENSAGEM+'\n\n'+ASSINATURA)];let k=0;
+  const digita=()=>{$('carta').textContent=texto.slice(0,++k).join('');if(k<texto.length)setTimeout(digita,45)};
+  setTimeout(digita,1500);
+  const hoje=new Date(), natal=new Date(hoje.getFullYear(),11,25);
+  const dias=Math.round((natal-new Date(hoje.getFullYear(),hoje.getMonth(),hoje.getDate()))/864e5);
+  $('conta').textContent = dias>1?`Faltam ${dias} dias para o Natal, mas eu não quis esperar.` : dias===1?'É véspera de Natal. A magia já começou.' : dias===0?'Hoje é Natal, e eu queria que você soubesse disso.' : '';
+  festa();
+}
+
+const cv=$('ceu'),x=cv.getContext('2d');
+const calmo=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let W,H;const ajusta=()=>{W=cv.width=innerWidth;H=cv.height=innerHeight};ajusta();addEventListener('resize',ajusta);
+const neve=Array.from({length:110},()=>({x:Math.random(),y:Math.random(),r:Math.random()*2.5+.8,v:Math.random()*.0012+.0005}));
+let cs=[];
+function festa(){if(calmo)return;for(let i=0;i<60;i++){const a=Math.random()*6.283,v=Math.random()*6+2;cs.push({x:W/2,y:H*.3,vx:Math.cos(a)*v,vy:Math.sin(a)*v-3,a:1,c:['#ff6b81','#f2c46d','#fff'][i%3],t:12+Math.random()*16})}}
+$('mais').onclick=festa;
+function desenha(){
+  x.clearRect(0,0,W,H);x.globalAlpha=.8;x.fillStyle='#fff';
+  for(const f of neve){if(!calmo){f.y=(f.y+f.v)%1}x.beginPath();x.arc(f.x*W+Math.sin(f.y*20+f.r)*8,f.y*H,f.r,0,7);x.fill()}
+  cs=cs.filter(c=>c.a>0);
+  for(const c of cs){c.x+=c.vx;c.y+=c.vy;c.vy+=.09;c.a-=.008;x.globalAlpha=Math.max(c.a,0);x.fillStyle=c.c;x.font=c.t+'px serif';x.fillText('\u2665',c.x,c.y)}
+  requestAnimationFrame(desenha);
+}
+desenha();
+</script>
+</body>
+</html>
