@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Um presente para você</title>
+<meta name="claude:search" content="Cartão de Natal romântico e interativo em português. Quem abre a carta responde perguntas, acende as luzes da árvore e segura um coração até ver um Feliz Natal com pétalas, corações e música.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&display=swap">
+<style>
+:root{--vinho:#2a0716;--rosa:#ff8fab;--rubi:#b91d47;--ouro:#f5d08a;--creme:#fff3ea;--script:'Great Vibes',cursive}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{min-height:100vh;min-height:100dvh;background:radial-gradient(circle at 50% 15%,#7a1c3c,var(--vinho) 70%) fixed var(--vinho);color:var(--creme);font:500 20px/1.45 'Cormorant Garamond',Georgia,serif;text-align:center;overflow-x:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+section{display:none;position:relative;min-height:100vh;min-height:100dvh;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:60px 22px 36px}
+section.on{display:flex;animation:surge 1s ease}
+@keyframes surge{from{opacity:0;transform:translateY(20px) scale(.98)}}
+h1,h2{font-family:var(--script);font-weight:400;line-height:1.2;text-wrap:balance}
+h2{font-size:2.5rem;color:var(--rosa);text-shadow:0 0 22px #ff8fab55}
+p{max-width:28em;text-wrap:balance}
+button{font:inherit;cursor:pointer;border:0;color:inherit;background:none;touch-action:manipulation}
+.btn{background:linear-gradient(135deg,#e0456d,var(--rubi));padding:12px 32px;border-radius:99px;box-shadow:0 8px 28px #e0456d66;border:1px solid #ffd7e155}
+button:focus-visible{outline:3px solid var(--ouro);outline-offset:3px}
+.cartao{width:min(400px,100%);background:#fff3ea12;border:1px solid #f5d08a66;border-radius:22px;padding:26px 20px;display:flex;flex-direction:column;align-items:center;gap:14px;box-shadow:0 20px 50px #0006,inset 0 0 40px #ff8fab14}
+#som{position:fixed;top:12px;right:12px;z-index:3;border:1px solid #fff3ea55;border-radius:99px;padding:3px 14px;font-size:.85rem}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="ceu" aria-hidden="true"></canvas>
+<button id="som" hidden>Som: ligado</button>
+
+<style>
+#saudacao{font-size:3rem}
+#envelope{width:min(270px,74vw);animation:flutua 3.4s ease-in-out infinite;filter:drop-shadow(0 18px 30px #0008)}
+@keyframes flutua{50%{transform:translateY(-12px) rotate(-2deg)}}
+</style>
+<section id="s1" class="on">
+  <h2 id="saudacao">Oi, Kaillany</h2>
+  <p>Tem uma carta aqui, escrita só para você.</p>
+  <button id="envelope" aria-label="Abrir a carta">
+    <svg viewBox="0 0 200 140" width="100%"><rect x="4" y="4" width="192" height="132" rx="10" fill="#fff3ea"/><path d="M4 134L80 70M196 134L120 70" stroke="#e8c9bd" stroke-width="3" fill="none"/><path d="M6 8L100 88L194 8" fill="#fbe3da" stroke="#e8c9bd" stroke-width="3"/><circle cx="100" cy="86" r="21" fill="#b91d47" stroke="#f5d08a" stroke-width="2"/><path d="M100 97C85 87 88 75 95 76Q99 77 100 82Q101 77 105 76C112 75 115 87 100 97Z" fill="#fff3ea"/></svg>
+  </button>
+  <p><i>Toque no selo para abrir</i></p>
+</section>
+
+<section id="s2">
+  <div class="cartao">
+    <h2>Antes do presente...</h2>
+    <p>Kaillany, preciso ter certeza de que é você mesmo. Responda quatro perguntinhas do coração.</p>
+    <button class="btn" id="comecar">Estou pronta</button>
+  </div>
+</section>
+
+<style>
+#passo{color:var(--ouro);letter-spacing:.35em}
+#opcoes{display:flex;flex-direction:column;gap:11px;width:100%}
+.op{border:1px solid #ff8fab88;border-radius:14px;padding:10px 14px;transition:background .3s,transform .2s}
+.op:active{transform:scale(.97)}
+.op.certa{background:var(--rubi);border-color:var(--ouro)}
+.op.errada{opacity:.4}
+#resposta{min-height:3em;font-style:italic;color:var(--ouro)}
+</style>
+<section id="s3">
+  <div id="passo" aria-hidden="true"></div>
+  <div class="cartao">
+    <h2 id="pergunta"></h2>
+    <div id="opcoes"></div>
+    <p id="resposta" aria-live="polite"></p>
+    <button class="btn" id="proxima" hidden>Continuar</button>
+  </div>
+</section>
+
+<style>
+#arvore{position:relative;width:min(280px,76vw);aspect-ratio:4/5}
+#arvore svg{width:100%;height:100%}
+.luz{position:absolute;width:48px;height:48px;margin:-24px;display:grid;place-items:center;font-size:25px;color:#c9a7b3;animation:pulsa 1.4s ease-in-out infinite}
+.luz.acesa{color:var(--c);text-shadow:0 0 12px var(--c),0 0 24px var(--c);animation:none;font-size:30px}
+@keyframes pulsa{50%{transform:scale(1.3);color:#fff}}
+#frase{min-height:3em;font-style:italic;color:var(--ouro);font-size:1.3rem}
+</style>
+<section id="s4">
+  <h2>Nossa árvore</h2>
+  <p>Acenda os cinco corações. Cada um guarda um recado.</p>
+  <div id="arvore">
+    <svg viewBox="0 0 200 250" aria-hidden="true"><rect x="88" y="208" width="24" height="34" rx="4" fill="#6b3a2a"/><path d="M100 22L148 92H126L168 154H142L188 216H12L58 154H32L74 92H52Z" fill="#1d5c48" stroke="#f5d08a" stroke-width="1.5" stroke-linejoin="round"/><path id="topo" d="M100 2l6 13 14 2-10 10 3 14-13-7-13 7 3-14-10-10 14-2z" fill="#7d5362"/></svg>
+  </div>
+  <p id="frase" aria-live="polite"></p>
+  <button class="btn" id="ir5" hidden>Continuar</button>
+</section>
+
+<style>
+#coracao{width:200px;height:200px;border-radius:50%;background:conic-gradient(var(--ouro) calc(var(--p,0)*1%),#ffffff22 0);display:grid;place-items:center;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none;box-shadow:0 0 calc(var(--p,0)*.8px) var(--rosa)}
+#coracao span{width:176px;height:176px;border-radius:50%;background:var(--vinho);display:grid;place-items:center;font-size:92px;color:var(--rosa);transform:scale(calc(1 + var(--p,0)*.003))}
+</style>
+<section id="s5">
+  <h2>Última magia</h2>
+  <p>Segure o coração e pense em nós dois.</p>
+  <button id="coracao" aria-label="Segure para liberar a surpresa"><span>&#10084;&#65038;</span></button>
+</section>
+
+<style>
+#titulo{font-size:clamp(4rem,22vw,7rem);color:var(--ouro);text-shadow:0 0 30px #f5d08a88;line-height:1.05}
+#titulo span{display:inline-block;animation:pula 1s cubic-bezier(.2,1.6,.4,1) backwards}
+@keyframes pula{from{opacity:0;transform:translateY(40px) scale(.3)}}
+#nome{font-family:var(--script);font-size:2.6rem;color:var(--rosa)}
+#carta{min-height:11em;white-space:pre-line;font-size:1.25rem}
+#conta{color:var(--ouro);font-size:1rem;font-style:italic}
+</style>
+<section id="s6">
+  <h1 id="titulo" aria-label="Feliz Natal"></h1>
+  <p id="nome">Meu amor!</p>
+  <div class="cartao"><p id="carta"></p></div>
+  <p id="conta"></p>
+  <button class="btn" id="mais">Mais amor</button>
+</section>
+
+<script>
+// ===== PERSONALIZE AQUI =====
+const APELIDO = "Kaillany";
+const ASSINATURA = "Assinado por Alan Morais";
+const MENSAGEM = "Meu melhor presente este ano foi ter conhecido você.\nSó pode ter sido um presente de Natal.\nObrigado por cada abraço, cada risada e cada dia ao meu lado.";
+const SEGREDOS = [
+  "Seu sorriso ilumina mais que qualquer pisca-pisca.",
+  "Você ainda me deve 572 cheirinhos e juros a contar...",
+  "Meu lugar favorito é do seu lado.",
+  "Eu escolheria você de novo, todas as vezes.",
+  "E ainda quero muitos Natais com você."
+];
+// certa: posição da resposta certa (começa em 0). -1 = qualquer resposta vale
+const PERGUNTAS = [
+  {p:"Qual foi o meu melhor presente este ano?", o:["Um celular novo","Ter conhecido você","Um panetone"], certa:1, ok:"Isso. Só pode ter sido um presente de Natal.", erro:"Nem chega perto. Tente de novo."},
+  {p:"Quantos cheirinhos você me deve?", o:["Nenhum, está tudo pago","Uns 10","572, e os juros a contar"], certa:2, ok:"Que bom que você sabe. Vou cobrar.", erro:"A conta é bem maior. Tente de novo."},
+  {p:"O que você quer ganhar neste Natal?", o:["Um abraço bem apertado","Muitos beijos","Tudo isso e você junto"], certa:-1, ok:"Pedido anotado. Entrega garantida."},
+  {p:"Aceita passar muitos Natais comigo?", o:["Sim","Não"], certa:0, ok:"Era a resposta que eu queria ouvir.", foge:true}
+];
+// ============================
+
+const $ = id => document.getElementById(id);
+const tela = n => { document.querySelectorAll('section').forEach(s => s.classList.toggle('on', s.id === 's' + n)); scrollTo(0,0); };
+
+const h = new Date().getHours();
+$('saudacao').textContent = (h >= 5 && h < 12 ? 'Bom dia' : h >= 12 && h < 18 ? 'Boa tarde' : 'Boa noite') + ', ' + APELIDO;
+
+// música: Jingle Bells (domínio público), em tom de caixinha de música
+let audio, saida, ligado = true;
+const M=329.63,S=392,D=261.63,R=293.66,F=349.23;
+const notas=[[M,1],[M,1],[M,2],[M,1],[M,1],[M,2],[M,1],[S,1],[D,1.5],[R,.5],[M,4],[F,1],[F,1],[F,1.5],[F,.5],[F,1],[M,1],[M,1],[M,.5],[M,.5],[M,1],[R,1],[R,1],[M,1],[R,2],[S,2]];
+function sino(f,t,d){const o=audio.createOscillator(),g=audio.createGain();o.type='sine';o.frequency.value=f*2;g.gain.setValueAtTime(.13,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(saida);o.start(t);o.stop(t+d)}
+function toca(){let t=audio.currentTime+.1;for(const [f,d] of notas){sino(f,t,d*.4+.5);t+=d*.34}setTimeout(toca,(t-audio.currentTime+1.5)*1000)}
+function iniciaSom(){try{if(!audio){audio=new (window.AudioContext||window.webkitAudioContext)();saida=audio.createGain();saida.connect(audio.destination);toca()}audio.resume();$('som').hidden=false}catch(e){}}
+$('som').onclick = () => { ligado=!ligado; saida.gain.value=ligado?1:0; $('som').textContent='Som: '+(ligado?'ligado':'desligado'); };
+
+$('envelope').onclick = () => { iniciaSom(); tela(2); };
+$('comecar').onclick = () => { tela(3); mostra(); };
+
+let q=0;
+function mostra(){
+  const d=PERGUNTAS[q];
+  $('passo').textContent=PERGUNTAS.map((_,i)=>i<=q?'\u2665':'\u2661').join('');
+  $('pergunta').textContent=d.p;
+  $('resposta').textContent='';
+  $('proxima').hidden=true;
+  $('opcoes').innerHTML='';
+  let fugas=0;
+  d.o.forEach((texto,i)=>{
+    const b=document.createElement('button');
+    b.className='op';b.textContent=texto;
+    b.onclick=()=>{
+      if(!$('proxima').hidden)return;
+      if(d.foge&&i!==d.certa){
+        fugas++;
+        const recados=["Tem certeza?","Pensa com carinho...","Esse botão está com defeito.","Agora só tem uma opção."];
+        $('resposta').textContent=recados[Math.min(fugas,4)-1];
+        if(fugas>=4){b.textContent='Sim, claro';b.onclick=$('opcoes').firstChild.onclick}
+        else b.style.transform=`translateX(${fugas%2?18:-18}%) scale(${1-fugas*.15})`;
+        return;
+      }
+      if(d.certa>=0&&i!==d.certa){b.classList.add('errada');$('resposta').textContent=d.erro;return}
+      b.classList.add('certa');$('resposta').textContent=d.ok;$('proxima').hidden=false;festa(20);
+    };
+    $('opcoes').appendChild(b);
+  });
+}
+$('proxima').onclick = () => { if(++q<PERGUNTAS.length)mostra(); else tela(4); };
+
+const lugares=[[50,27,'#ff6b8f'],[37,45,'#f5d08a'],[63,52,'#ffb3c7'],[30,74,'#ff9f7a'],[69,78,'#ffd1ec']];
+let acesas=0;
+lugares.forEach(([x,y,c],i)=>{
+  const b=document.createElement('button');
+  b.className='luz';b.textContent='\u2665\uFE0E';b.style.cssText=`left:${x}%;top:${y}%;--c:${c}`;b.setAttribute('aria-label','Acender coração '+(i+1));
+  b.onclick=()=>{
+    if(b.classList.contains('acesa'))return;
+    b.classList.add('acesa');$('frase').textContent=SEGREDOS[acesas++];
+    if(audio)sino([523,587,659,784,1047][acesas-1]/2,audio.currentTime,1);
+    if(acesas===5){$('topo').setAttribute('fill','#f5d08a');$('ir5').hidden=false}
+  };
+  $('arvore').appendChild(b);
+});
+$('ir5').onclick = () => tela(5);
+
+let p=0, segurando=false, pronto=false, rodando=false;
+const cor=$('coracao');
+function carrega(){
+  p=Math.max(0,Math.min(100,p+(segurando?1:-2)));
+  cor.style.setProperty('--p',p);
+  if(p>=100){pronto=true;final();return}
+  if(segurando||p>0)requestAnimationFrame(carrega); else rodando=false;
+}
+const segura=()=>{if(pronto)return;segurando=true;if(!rodando){rodando=true;requestAnimationFrame(carrega)}};
+const solta=()=>segurando=false;
+cor.addEventListener('pointerdown',segura);
+['pointerup','pointercancel','pointerleave'].forEach(n=>cor.addEventListener(n,solta));
+cor.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter')segura()});
+cor.addEventListener('keyup',solta);
+cor.addEventListener('contextmenu',e=>e.preventDefault());
+
+function final(){
+  tela(6);
+  let i=0;
+  $('titulo').innerHTML=['Feliz','Natal'].map(w=>'<div>'+[...w].map(l=>`<span style="animation-delay:${i++*.14}s">${l}</span>`).join('')+'</div>').join('');
+  const texto=[...(MENSAGEM+'\n\n'+ASSINATURA)];let k=0;
+  const digita=()=>{$('carta').textContent=texto.slice(0,++k).join('');if(k<texto.length)setTimeout(digita,50)};
+  setTimeout(digita,1700);
+  const hoje=new Date(), natal=new Date(hoje.getFullYear(),11,25);
+  const dias=Math.round((natal-new Date(hoje.getFullYear(),hoje.getMonth(),hoje.getDate()))/864e5);
+  $('conta').textContent = dias>1?`Faltam ${dias} dias para o Natal, mas eu não quis esperar.` : dias===1?'É véspera de Natal. A magia já começou.' : dias===0?'Hoje é Natal, e eu queria que você soubesse disso.' : '';
+  festa(90);
+}
+
+// pétalas caindo e corações
+const cv=$('ceu'),x=cv.getContext('2d');
+const calmo=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let W,H;const ajusta=()=>{W=cv.width=innerWidth;H=cv.height=innerHeight};ajusta();addEventListener('resize',ajusta);
+const petalas=Array.from({length:34},(_,i)=>({x:Math.random(),y:Math.random(),r:Math.random()*5+4,v:Math.random()*.0012+.0006,g:Math.random()*6,c:['#ff8fab','#e0456d','#ffd1dc'][i%3]}));
+let cs=[];
+function festa(n){if(calmo)return;for(let i=0;i<n;i++){const a=Math.random()*6.283,v=Math.random()*6+2;cs.push({x:W/2,y:H*.35,vx:Math.cos(a)*v,vy:Math.sin(a)*v-3,a:1,c:['#ff8fab','#f5d08a','#fff3ea'][i%3],t:12+Math.random()*18})}}
+$('mais').onclick=()=>festa(60);
+function desenha(){
+  x.clearRect(0,0,W,H);
+  for(const f of petalas){
+    if(!calmo){f.y=(f.y+f.v)%1;f.g+=.02}
+    x.save();x.translate(f.x*W+Math.sin(f.g)*22,f.y*(H+20)-10);x.rotate(f.g);x.globalAlpha=.55;x.fillStyle=f.c;
+    x.beginPath();x.ellipse(0,0,f.r,f.r*.6,0,0,7);x.fill();x.restore();
+  }
+  cs=cs.filter(c=>c.a>0);
+  for(const c of cs){c.x+=c.vx;c.y+=c.vy;c.vy+=.09;c.a-=.009;x.globalAlpha=Math.max(c.a,0);x.fillStyle=c.c;x.font=c.t+'px serif';x.fillText('\u2665\uFE0E',c.x,c.y)}
+  x.globalAlpha=1;
+  requestAnimationFrame(desenha);
+}
+desenha();
+</script>
+</body>
+</html>
